@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CATEGORIES, DIFFICULTIES, pieceCount, type Content, type PuzzleImage } from '../src/core/content';
 import { createSave, migrate, recordCompletion, type SaveData } from '../src/core/save';
-import { computeStats } from '../src/core/stats';
+import { categoryProgress, computeStats } from '../src/core/stats';
 import { toProgress } from '../src/core/storage';
 import { buildTitles, evaluateTitles, visibleTitles } from '../src/core/titles';
 import {
@@ -60,6 +60,22 @@ describe('難度', () => {
   });
 });
 
+describe('分類進度', () => {
+  it('只計算指定片數，同一張圖重複完成只算一次', () => {
+    const content = makeContent();
+    let s = createSave();
+    s = complete(s, 'art-01', 0);
+    s = complete(s, 'art-01', 0);
+    s = complete(s, 'art-02', 0);
+    s = complete(s, 'art-01', 2);
+    s = complete(s, 'food-01', 0);
+    const stats = computeStats(s, content);
+    expect(categoryProgress(stats, content, 'art', 'd150')).toEqual({ done: 2, total: 10 });
+    expect(categoryProgress(stats, content, 'art', 'd250')).toEqual({ done: 0, total: 10 });
+    expect(categoryProgress(stats, content, 'art', 'd400')).toEqual({ done: 1, total: 10 });
+  });
+});
+
 describe('存檔', () => {
   it('初始存檔已解鎖並裝備「見習拼圖師」', () => {
     const s = createSave();
@@ -75,6 +91,9 @@ describe('存檔', () => {
     expect(m.settings.showHints).toBe(true);
     expect(m.settings.toolsCollapsed).toBe(false);
     expect(migrate({ version: 1, settings: { sound: false, table: 'oak', showHints: false } }).settings.showHints).toBe(false);
+    // 舊存檔沒有 difficultyId → 預設 150 片；選過的要保留
+    expect(m.settings.difficultyId).toBe('d150');
+    expect(migrate({ version: 1, settings: { difficultyId: 'd400' } }).settings.difficultyId).toBe('d400');
     expect(() => migrate({ version: 99 })).toThrow();
     // 壞掉的欄位不會帶進存檔
     const dirty = migrate({
@@ -88,7 +107,7 @@ describe('存檔', () => {
     expect(dirty.completions).toHaveLength(1);
     expect(dirty.best).toEqual({ 'a|d150': 5 });
     expect(dirty.totalPlayMs).toBe(0);
-    expect(dirty.settings).toEqual({ sound: true, table: 'ink', showHints: true, startInTray: true, toolsCollapsed: false });
+    expect(dirty.settings).toEqual({ sound: true, table: 'ink', showHints: true, startInTray: true, toolsCollapsed: false, difficultyId: 'd150' });
     expect(dirty.profile.equippedTitle).toBe('progress-0');
     expect(() => migrate('x')).toThrow();
   });

@@ -10,10 +10,11 @@ await page.click('.play');
 await page.waitForSelector('.cat-card');
 await page.click('.cat-card');
 await page.waitForSelector('.img-card');
+await page.$$eval('.pieces-tabs input', (tabs) => tabs.at(-1).click());
 await page.click('.img-card');
 await page.waitForSelector('.diff-row .go');
 const t0 = Date.now();
-await page.$$eval('.diff-row .go', (b) => b.at(-1).click());
+await page.click('.diff-row .go');
 await page.waitForFunction(() => window.__game && window.__game.pieces.length > 500, { timeout: 60000 });
 const readyMs = Date.now() - t0;
 // 每一幀都強制重畫時的平均影格時間

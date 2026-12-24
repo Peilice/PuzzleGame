@@ -146,7 +146,7 @@ const boardCenter = (page) => page.evaluate(() => window.__game.toScreen(window.
   await page.click('.img-card:nth-child(2)');
   await page.waitForSelector('.diff-modal');
   await page.evaluate(() => (window.__game = undefined));
-  await page.$$eval('.diff-row', (rows) => rows.at(-1).querySelector('.go, .resume').click());
+  await page.$eval('.diff-row', (row) => row.querySelector('.go, .resume').click());
   await page.waitForFunction(() => window.__game, { timeout: 60000 });
   await sleep(400);
   const restored = await state(page);

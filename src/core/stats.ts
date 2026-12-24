@@ -52,6 +52,12 @@ export function computeStats(save: SaveData, content: Content): Stats {
   return s;
 }
 
+/** 某分類在單一片數（難度）下的完成張數與總張數 */
+export function categoryProgress(stats: Stats, content: Content, categoryId: string, difficultyId: string) {
+  const images = content.images.filter((i) => i.category === categoryId);
+  return { done: images.filter((i) => stats.combos.has(comboKey(i.id, difficultyId))).length, total: images.length };
+}
+
 /** 某分類目前內容可達到的組合上限 */
 export function categoryCap(content: Content, categoryId: string): number {
   return content.images.filter((i) => i.category === categoryId).length * content.difficulties.length;

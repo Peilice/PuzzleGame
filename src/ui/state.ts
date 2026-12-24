@@ -17,6 +17,16 @@ export const defById = new Map(defs.map((d) => [d.id, d]));
 /** 目前的存檔。各畫面直接讀取 / 修改 store.save，改完呼叫 persist()。 */
 export const store = { save: null as unknown as SaveData };
 
+/** 選圖頁目前的片數；存檔裡的難度已不存在時用第一個 */
+export const currentDifficulty = () => content.difficulties.find((d) => d.id === store.save.settings.difficultyId) ?? content.difficulties[0];
+
+/** 切換選圖頁的片數並記住 */
+export function setDifficulty(id: string) {
+  if (store.save.settings.difficultyId === id) return;
+  store.save.settings.difficultyId = id;
+  void persist();
+}
+
 let saveFailureShown = false;
 
 /**

@@ -65,13 +65,10 @@ export async function openGame(page, { url = DEV_URL, image = 0, difficulty = 0,
   if (shaped) await page.$$eval('.cat-card', (cards) => cards.find((c) => c.querySelector('h2').textContent === '造型').click());
   else await page.click('.cat-card');
   await page.waitForSelector('.img-card');
+  await page.$$eval('.pieces-tabs input', (tabs, d) => tabs.at(d).click(), difficulty);
   await page.click(`.img-card:nth-child(${image + 1})`);
   await page.waitForSelector('.diff-modal');
-  await page.$$eval(
-    '.diff-row',
-    (rows, d) => rows.at(d).querySelector('.go, .resume').click(),
-    difficulty,
-  );
+  await page.$eval('.diff-row', (row) => row.querySelector('.go, .resume').click());
   await page.waitForFunction(() => window.__game, { timeout: 60000 });
   await sleep(400);
 }

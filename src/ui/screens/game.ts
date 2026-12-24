@@ -8,7 +8,7 @@ import { sfx } from '../../audio';
 import { asset, el, esc, isMounted, mount, onLeave, toast } from '../dom';
 import { formatTime } from '../format';
 import { nav } from '../nav';
-import { content, defById, persist, refreshTitles, safeWrite, store, titleBadge } from '../state';
+import { content, defById, persist, refreshTitles, safeWrite, setDifficulty, store, titleBadge } from '../state';
 import { S } from '../strings';
 
 /** 放下拼片後隔多久自動存檔 */
@@ -123,6 +123,8 @@ function createAutosave(game: PuzzleGame) {
 }
 
 export async function startGame(img: PuzzleImage, diff: Difficulty) {
+  // 從「繼續上一局」進來時片數可能不同；離開後的選圖頁要停在這一局的片數
+  setDifficulty(diff.id);
   const node = el(gameMarkup(img));
   mount(node);
   const q = <T extends HTMLElement = HTMLElement>(sel: string) => node.querySelector<T>(sel)!;

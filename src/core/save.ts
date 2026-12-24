@@ -23,6 +23,8 @@ export interface Settings {
   startInTray: boolean;
   /** 遊戲畫面右上角的工具列是否收起 */
   toolsCollapsed: boolean;
+  /** 選圖頁目前的片數（難度 id）；已不存在的 id 由畫面改用第一個難度 */
+  difficultyId: string;
 }
 
 export interface SaveData {
@@ -63,7 +65,7 @@ export function createSave(now = Date.now()): SaveData {
     best: {},
     unlockedTitles: { [INITIAL_TITLE]: now },
     totalPlayMs: 0,
-    settings: { sound: true, table: 'ink', showHints: true, startInTray: true, toolsCollapsed: false },
+    settings: { sound: true, table: 'ink', showHints: true, startInTray: true, toolsCollapsed: false, difficultyId: 'd150' },
   };
 }
 
@@ -123,6 +125,7 @@ export function migrate(raw: unknown): SaveData {
       showHints: pick(settings.showHints, isBool, base.settings.showHints),
       startInTray: pick(settings.startInTray, isBool, base.settings.startInTray),
       toolsCollapsed: pick(settings.toolsCollapsed, isBool, base.settings.toolsCollapsed),
+      difficultyId: pick(settings.difficultyId, isStr, base.settings.difficultyId),
     },
   };
 }
