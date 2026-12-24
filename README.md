@@ -27,7 +27,7 @@ npm run preview    # 預覽建置結果
 - iPad / iPhone（Safari）：分享 →「加入主畫面」。
 - Android（Chrome）：選單 →「安裝應用程式」。
 
-安裝後完全離線可玩。圖庫約 59 張 1920×1440 WebP，預快取總量約 20～30 MB。
+安裝後完全離線可玩。圖庫共 109 張 1920×1440 WebP，預快取總量約 50 MB。
 
 ## 圖庫
 
@@ -37,7 +37,8 @@ npm run preview    # 預覽建置結果
 
 ```bash
 node scripts/fetch-images.mjs candidates   # 下載候選圖到 assets-raw/ 並產生預覽拼貼
-# 編輯 scripts/picks.json 挑選每類 10 張並命名
+npm run picker                             # 在網頁挑選每類 20 張並命名，存成 scripts/picks.json
+node scripts/fetch-images.mjs hires        # 已選圖片中解析度不足的，換成高解析版
 node scripts/fetch-images.mjs build        # 輸出 public/images、src/content/images.json、CREDITS.md
 ```
 

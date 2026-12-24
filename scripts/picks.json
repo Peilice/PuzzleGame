@@ -39,6 +39,46 @@
     {
       "key": "landscape-c18",
       "name": "雪山森林"
+    },
+    {
+      "key": "landscape-c19",
+      "name": "紅舟湖畔"
+    },
+    {
+      "key": "landscape-c20",
+      "name": "秋湖倒影"
+    },
+    {
+      "key": "landscape-c22",
+      "name": "楓林湖岸"
+    },
+    {
+      "key": "landscape-c23",
+      "name": "霧中雪林"
+    },
+    {
+      "key": "landscape-c26",
+      "name": "藍天雪峰"
+    },
+    {
+      "key": "landscape-c27",
+      "name": "林間瀑布"
+    },
+    {
+      "key": "landscape-c33",
+      "name": "海灘晚霞"
+    },
+    {
+      "key": "landscape-c38",
+      "name": "秋林老樹"
+    },
+    {
+      "key": "landscape-c40",
+      "name": "羅弗敦極光"
+    },
+    {
+      "key": "landscape-c42",
+      "name": "極光溪谷"
     }
   ],
   "food": [
@@ -81,6 +121,46 @@
     {
       "key": "food-c30",
       "name": "水果早午餐"
+    },
+    {
+      "key": "food-c02",
+      "name": "野菇提籃"
+    },
+    {
+      "key": "food-c27",
+      "name": "香蕉格子鬆餅"
+    },
+    {
+      "key": "food-c40",
+      "name": "餅乾櫥窗"
+    },
+    {
+      "key": "food-c66",
+      "name": "羅勒披薩"
+    },
+    {
+      "key": "food-c79",
+      "name": "漢堡與沙拉"
+    },
+    {
+      "key": "food-c91",
+      "name": "馬卡龍與薰衣草"
+    },
+    {
+      "key": "food-c94",
+      "name": "草莓起司拼盤"
+    },
+    {
+      "key": "food-c101",
+      "name": "青醬蝴蝶麵"
+    },
+    {
+      "key": "food-c106",
+      "name": "秋日熱可可"
+    },
+    {
+      "key": "food-c81",
+      "name": "火腿起司拼盤"
     }
   ],
   "architecture": [
@@ -123,6 +203,46 @@
     {
       "key": "architecture-c24",
       "name": "紐約夜景"
+    },
+    {
+      "key": "architecture-c00",
+      "name": "白色長椅教堂"
+    },
+    {
+      "key": "architecture-c04",
+      "name": "聖保羅市立劇院"
+    },
+    {
+      "key": "architecture-c08",
+      "name": "里約海灣夕照"
+    },
+    {
+      "key": "architecture-c10",
+      "name": "羅德島教堂夜色"
+    },
+    {
+      "key": "architecture-c13",
+      "name": "香港摩天樓夜景"
+    },
+    {
+      "key": "architecture-c25",
+      "name": "曼哈頓紫霞"
+    },
+    {
+      "key": "architecture-c30",
+      "name": "海岸古堡"
+    },
+    {
+      "key": "architecture-c31",
+      "name": "博丁安城堡"
+    },
+    {
+      "key": "architecture-c36",
+      "name": "混凝土拱橋"
+    },
+    {
+      "key": "architecture-c41",
+      "name": "紅磚老市政廳"
     }
   ],
   "art": [
@@ -165,6 +285,46 @@
     {
       "key": "art-c36",
       "name": "耶穌升天節的威尼斯"
+    },
+    {
+      "key": "art-c15",
+      "name": "鳶尾花"
+    },
+    {
+      "key": "art-c18",
+      "name": "阿讓特伊的橋"
+    },
+    {
+      "key": "art-c20",
+      "name": "威尼斯大運河"
+    },
+    {
+      "key": "art-c21",
+      "name": "聖拉扎爾車站"
+    },
+    {
+      "key": "art-c24",
+      "name": "奧維的房屋"
+    },
+    {
+      "key": "art-c25",
+      "name": "圍欄田野與犁田人"
+    },
+    {
+      "key": "art-c27",
+      "name": "神奈川沖浪裏"
+    },
+    {
+      "key": "art-c30",
+      "name": "瓦爾日蒙的午後"
+    },
+    {
+      "key": "art-c35",
+      "name": "大運河賽船"
+    },
+    {
+      "key": "art-c39",
+      "name": "多德雷赫特的帆船"
     }
   ],
   "flower": [
@@ -207,6 +367,46 @@
     {
       "key": "flower-c01",
       "name": "蘋果花"
+    },
+    {
+      "key": "flower-c00",
+      "name": "橘色萱草"
+    },
+    {
+      "key": "flower-c04",
+      "name": "盛開蓮花"
+    },
+    {
+      "key": "flower-c07",
+      "name": "羽扇豆花叢"
+    },
+    {
+      "key": "flower-c09",
+      "name": "紅色孔雀草"
+    },
+    {
+      "key": "flower-c12",
+      "name": "細瓣菊"
+    },
+    {
+      "key": "flower-c13",
+      "name": "蝶豆花"
+    },
+    {
+      "key": "flower-c24",
+      "name": "薰衣草田"
+    },
+    {
+      "key": "flower-c51",
+      "name": "虞美人"
+    },
+    {
+      "key": "flower-c40",
+      "name": "白花庭園"
+    },
+    {
+      "key": "flower-c55",
+      "name": "白紫藤"
     }
   ]
 }

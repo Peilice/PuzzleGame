@@ -14,7 +14,7 @@ const allErrors = [];
   const { page, errors } = await newPage(browser);
   // 造型是「選擇分類」裡的一般分類，排在最後
   await page.goto(DEV_URL, { waitUntil: 'networkidle0' });
-  checks.exhibitCountIncludesShaped = (await page.$eval('.exhibit', (x) => x.textContent)).includes('59');
+  checks.exhibitCountIncludesShaped = (await page.$eval('.exhibit', (x) => x.textContent)).includes('109');
   await page.click('.play');
   await page.waitForSelector('.cat-card');
   const names = await page.$$eval('.cat-card h2', (h) => h.map((x) => x.textContent));

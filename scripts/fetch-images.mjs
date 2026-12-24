@@ -1,6 +1,8 @@
 // 從 Wikimedia Commons 取得公有領域 / CC0 圖片作為內建圖庫。
 // 用法：
 //   node scripts/fetch-images.mjs candidates   # 列出並下載候選圖到 assets-raw/，產生預覽拼貼
+//   node scripts/fetch-images.mjs more [分類] [關鍵字…]  # 依 EXTRA 關鍵字追加候選圖
+//   node scripts/fetch-images.mjs hires        # 已選圖片中解析度不足的，換成高解析版（build 前執行）
 //   node scripts/fetch-images.mjs build        # 依 scripts/picks.json 輸出 public/images、src/content/images.json、CREDITS.md
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -51,7 +53,15 @@ async function api(params) {
   const url = `${API}?${new URLSearchParams({ format: 'json', formatversion: '2', ...params })}`;
   for (let attempt = 0; attempt < 6; attempt++) {
     const res = await fetch(url, { headers: { 'User-Agent': UA } });
-    if (res.ok) return res.json();
+    if (res.ok) {
+      const data = await res.json();
+      if (!data.error) return data;
+      // 搜尋忙碌等錯誤會以 200 回傳，不能當成「沒有結果」
+      const wait = 10000 * (attempt + 1);
+      console.log(`  API ${data.error.code}，等待 ${wait / 1000} 秒後重試`);
+      await sleep(wait);
+      continue;
+    }
     if (res.status === 429 || res.status >= 500) {
       const wait = Number(res.headers.get('retry-after')) * 1000 || 5000 * (attempt + 1);
       console.log(`  API ${res.status}，等待 ${wait / 1000} 秒後重試`);
@@ -269,6 +279,9 @@ const EXTRA = {
     `${CC0} Unsplash food`, `${CC0} Unsplash breakfast`, `${CC0} Unsplash dessert`, `${CC0} Unsplash coffee`,
     `${CC0} Unsplash bakery`, `${CC0} market fruit`, `${CC0} night market`, `${CC0} vegetable market`,
     `${CC0} sushi`, `${CC0} vineyard`, `${CC0} tea plantation`, `${CC0} Unsplash pizza`,
+    `${CC0} Unsplash cake`, `${CC0} Unsplash fruit`, `${CC0} Unsplash berries`, `${CC0} Unsplash salad`,
+    `${CC0} Unsplash ice cream`, `${CC0} Unsplash donuts`, `${CC0} Unsplash macarons`, `${CC0} Unsplash cheese`,
+    `${CC0} Unsplash pasta`, `${CC0} Unsplash cupcakes`, `${CC0} Unsplash chocolate`, `${CC0} Unsplash vegetables`,
   ],
   flower: [
     `${CC0} tulip field`, `${CC0} lavender field`, `${CC0} cherry blossom`, `${CC0} sunflower field`,
@@ -281,7 +294,8 @@ const EXTRA = {
 };
 const PER_QUERY = 4;
 
-async function more(only) {
+/** words：只跑包含這些字的關鍵字；不填則全部 */
+async function more(only, words = []) {
   for (const [catId, queries] of Object.entries(EXTRA)) {
     if (only && only !== catId) continue;
     const file = path.join(RAW, `list-${catId}.json`);
@@ -292,7 +306,7 @@ async function more(only) {
     const seen = new Set(list.map((i) => i.title));
     let next = list.reduce((m, i) => Math.max(m, Number(i.key.split('-c')[1])), -1) + 1;
     const added = [];
-    for (const q of queries) {
+    for (const q of queries.filter((s) => !words.length || words.some((w) => s.includes(w)))) {
       let n = 0;
       for (const item of await listCategory(`search:${q}`, PER_QUERY * 3)) {
         if (n >= PER_QUERY || seen.has(item.title)) continue;
@@ -318,9 +332,50 @@ async function more(only) {
   }
 }
 
+/** 高解析版網址：原圖大於 3840 用標準縮圖 3840，否則用原圖 */
+function hiresUrl(it) {
+  const std = stdThumbUrl(it.downloadUrl);
+  if (it.width > 3840) return std.replace(`/${STD_WIDTH}px-`, '/3840px-');
+  return std.replace('/thumb/', '/').replace(/\/[^/]+$/, '');
+}
+
+/** 已選圖片中，下載檔裁切後不足輸出尺寸（輸出時會被放大）的，換成高解析版 */
+async function hires() {
+  const all = await readLists();
+  const picks = JSON.parse(await fs.readFile(path.join(ROOT, 'scripts', 'picks.json'), 'utf8'));
+  let done = 0;
+  const failed = [];
+  for (const [catId, entries] of Object.entries(picks)) {
+    for (const { key } of entries) {
+      const file = path.join(RAW, catId, `${key}.jpg`);
+      const before = await sharp(file).metadata();
+      if (before.width >= OUT_W && before.height >= OUT_H) continue;
+      const it = all[catId].find((c) => c.key === key);
+      const tmp = path.join(RAW, catId, `${key}.hires.tmp`);
+      try {
+        await fs.rm(tmp, { force: true });
+        await download(hiresUrl(it), tmp);
+        const after = await sharp(tmp).metadata();
+        if (after.width < OUT_W || after.height < OUT_H) throw new Error(`仍不足：${after.width}x${after.height}`);
+        await fs.rename(tmp, file);
+        done++;
+        console.log(`${key}: ${before.width}x${before.height} → ${after.width}x${after.height}`);
+      } catch (e) {
+        await fs.rm(tmp, { force: true });
+        failed.push(key);
+        console.log(`  失敗 ${key}：${e.message}`);
+      }
+      await sleep(5000); // 大檔下載太密集會被要求暫停 10 分鐘
+    }
+  }
+  console.log(`換成高解析版 ${done} 張，失敗 ${failed.length} 張 ${failed.join(' ')}`);
+  if (failed.length) process.exitCode = 1;
+}
+
 const cmd = process.argv[2];
-if (cmd === 'more') await more(process.argv[3]);
+if (cmd === 'more') await more(process.argv[3], process.argv.slice(4));
 else if (cmd === 'sheets') await sheets();
 else if (cmd === 'candidates') await candidates();
+else if (cmd === 'hires') await hires();
 else if (cmd === 'build') await build();
-else console.log('用法：node scripts/fetch-images.mjs candidates|build');
+else console.log('用法：node scripts/fetch-images.mjs candidates|more [分類]|sheets|hires|build');
